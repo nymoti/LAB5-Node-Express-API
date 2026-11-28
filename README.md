@@ -22,13 +22,18 @@ Le serveur affiche `Serveur démarré sur le port 3000`.
 | `npm start` | `node src/server.js` | Lance le serveur |
 | `npm run dev` | `node --watch src/server.js` | Relance le serveur à chaque modification |
 | `npm run swagger` | `node swagger.js` | Génère seulement la documentation |
+| `npm test` | `node --test` | Lance les tests automatisés |
 
 ## Structure
 
 ```text
 swagger.js                         génération de la documentation (swagger-autogen)
+tests/
+├── product.model.test.js          tests de Product.validate()
+└── products.api.test.js           tests des endpoints avec supertest
 src/
-├── server.js                      point d'entrée, routes, Swagger, gestion des erreurs
+├── server.js                      point d'entrée : génère la doc puis lance le serveur
+├── app.js                         application Express (routes, Swagger, erreurs), sans listen()
 ├── models/product.model.js        classe Product et validate()
 ├── repositories/product.repository.js   tableau en mémoire, 3 produits au départ
 ├── services/product.service.js    logique métier, erreurs 400 et 404
@@ -62,6 +67,23 @@ La documentation est générée dans `src/docs/swagger-output.json` à chaque d�
 
 ## Tests
 
+### Tests automatisés
+
+```bash
+npm test
+```
+
+18 tests avec le lanceur intégré de Node.js (`node:test`) et `supertest` :
+
+- `Product.validate()` : produit valide, prix et stock à 0, champs invalides ou manquants ;
+- GET : liste, lecture par id, id `1abc` (400), produit `999` (404) ;
+- POST, PUT, PATCH et DELETE : création (201), corps invalide et JSON mal formé (400), remplacement complet, modification du prix seul, suppression (204) puis 404 ;
+- route inconnue (404 « Route non trouvée ») et documentation Swagger servie sur `/api-docs.json`.
+
+`supertest` appelle l'application exportée par `src/app.js` sans démarrer de serveur.
+
+### Postman
+
 Avec Postman : importer `postman/Lab5-Node-API.postman_collection.json`, puis lancer **Run collection**, le serveur étant démarré.
 
 En ligne de commande :
@@ -94,3 +116,7 @@ Sous Windows PowerShell 5.1, les commandes `curl -d '{"name":...}'` échouent : 
 **Swagger UI** : la documentation « API Produits » sur `/api-docs`, avec les 6 opérations sur `/api/products`.
 
 ![Swagger UI](docs/captures/04-swagger.png)
+
+**Tests automatisés** : `npm test` exécute les 18 tests, tous réussis.
+
+![Tests automatisés](docs/captures/05-tests-automatises.png)
