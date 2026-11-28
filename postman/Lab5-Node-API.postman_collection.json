@@ -1,0 +1,106 @@
+{
+  "info": {
+    "_postman_id": "7c1e5a90-3b2d-4f6e-9a18-5d4c2e7b9f03",
+    "name": "Lab5 - API Produits Node",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "productId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Lister les produits",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+        "pm.test(\"La réponse est une liste\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/products", "host": ["{{baseUrl}}"], "path": ["api", "products"] } }
+    },
+    {
+      "name": "2. Lire le produit 1",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+        "pm.test(\"Produit 1\", () => pm.expect(pm.response.json().id).to.eql(1));"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/products/1", "host": ["{{baseUrl}}"], "path": ["api", "products", "1"] } }
+    },
+    {
+      "name": "3. Créer un produit",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+        "pm.collectionVariables.set(\"productId\", pm.response.json().id);"
+      ] } }],
+      "request": {
+        "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Casque audio\",\n  \"price\": 89.9,\n  \"stock\": 12\n}", "options": { "raw": { "language": "json" } } },
+        "url": { "raw": "{{baseUrl}}/api/products", "host": ["{{baseUrl}}"], "path": ["api", "products"] }
+      }
+    },
+    {
+      "name": "4. Remplacer le produit (PUT)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+        "pm.test(\"Tous les champs sont remplacés\", () => pm.expect(pm.response.json()).to.include({ name: \"Casque audio Pro\", price: 119.9, stock: 5 }));"
+      ] } }],
+      "request": {
+        "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Casque audio Pro\",\n  \"price\": 119.9,\n  \"stock\": 5\n}", "options": { "raw": { "language": "json" } } },
+        "url": { "raw": "{{baseUrl}}/api/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api", "products", "{{productId}}"] }
+      }
+    },
+    {
+      "name": "5. Modifier le prix (PATCH)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+        "pm.test(\"Seul le prix change\", () => pm.expect(pm.response.json()).to.include({ name: \"Casque audio Pro\", price: 99.9, stock: 5 }));"
+      ] } }],
+      "request": {
+        "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"price\": 99.9\n}", "options": { "raw": { "language": "json" } } },
+        "url": { "raw": "{{baseUrl}}/api/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api", "products", "{{productId}}"] }
+      }
+    },
+    {
+      "name": "6. Supprimer le produit",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+      ] } }],
+      "request": { "method": "DELETE", "header": [], "url": { "raw": "{{baseUrl}}/api/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api", "products", "{{productId}}"] } }
+    },
+    {
+      "name": "7. Id invalide (1abc)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/products/1abc", "host": ["{{baseUrl}}"], "path": ["api", "products", "1abc"] } }
+    },
+    {
+      "name": "8. Produit inexistant (999)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/products/999", "host": ["{{baseUrl}}"], "path": ["api", "products", "999"] } }
+    },
+    {
+      "name": "9. Corps invalide",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+        "pm.test(\"Erreurs détaillées\", () => pm.expect(pm.response.json().details).to.have.lengthOf(3));"
+      ] } }],
+      "request": {
+        "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"\",\n  \"price\": -5,\n  \"stock\": 1.5\n}", "options": { "raw": { "language": "json" } } },
+        "url": { "raw": "{{baseUrl}}/api/products", "host": ["{{baseUrl}}"], "path": ["api", "products"] }
+      }
+    },
+    {
+      "name": "10. Route inconnue",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));",
+        "pm.test(\"Message\", () => pm.expect(pm.response.json().error).to.eql(\"Route non trouvée\"));"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/inconnue", "host": ["{{baseUrl}}"], "path": ["api", "inconnue"] } }
+    }
+  ]
+}
