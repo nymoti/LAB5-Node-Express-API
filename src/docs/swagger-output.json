@@ -1,0 +1,215 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "API Produits",
+    "description": "API REST CRUD de gestion de produits (Node.js, Express, stockage en mémoire)",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
+  "paths": {
+    "/api/products/": {
+      "get": {
+        "tags": [
+          "Produits"
+        ],
+        "summary": "Lister les produits",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Liste des produits"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Produits"
+        ],
+        "summary": "Créer un produit",
+        "description": "",
+        "responses": {
+          "201": {
+            "description": "Produit créé"
+          },
+          "400": {
+            "description": "Données invalides"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products/{id}": {
+      "get": {
+        "tags": [
+          "Produits"
+        ],
+        "summary": "Lire un produit",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Produit trouvé"
+          },
+          "400": {
+            "description": "Id invalide"
+          },
+          "404": {
+            "description": "Produit introuvable"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Produits"
+        ],
+        "summary": "Remplacer un produit",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Produit remplacé"
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "404": {
+            "description": "Produit introuvable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductInput"
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Produits"
+        ],
+        "summary": "Modifier partiellement un produit",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Produit modifié"
+          },
+          "400": {
+            "description": "Données invalides"
+          },
+          "404": {
+            "description": "Produit introuvable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductPatch"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Produits"
+        ],
+        "summary": "Supprimer un produit",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Produit supprimé"
+          },
+          "404": {
+            "description": "Produit introuvable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ProductInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Clavier"
+          },
+          "price": {
+            "type": "number",
+            "example": 49.99
+          },
+          "stock": {
+            "type": "number",
+            "example": 20
+          }
+        }
+      },
+      "ProductPatch": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": "number",
+            "example": 39.99
+          }
+        }
+      }
+    }
+  }
+}
